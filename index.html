@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TWEEN — Tikuvchilik Sexi Boshqaruvi</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Cinzel -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        :root {
+            --navy-deepest: #001D39;
+            --navy-primary: #0A4174;
+            --steel-blue: #49769F;
+            --ocean-teal: #4E8EA2;
+            --muted-teal: #6EA2B3;
+            --sky-accent: #7BBDE8;
+            --ice-light: #BDD8E9;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #001D39;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            margin: 0;
+        }
+        .font-luxury {
+            font-family: 'Cinzel', serif;
+        }
+        .ocean-bg {
+            background: #ffffff;
+        }
+        .ocean-gradient {
+            background: linear-gradient(135deg, #0A4174 0%, #4E8EA2 100%);
+        }
+        .ocean-text {
+            background: linear-gradient(135deg, #001D39 0%, #0A4174 55%, #4E8EA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-ocean {
+            background-color: #f4f8fb;
+            border: 1px solid rgba(73, 118, 159, 0.25);
+        }
+        .modal-overlay {
+            background-color: rgba(0, 29, 57, 0.55);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start bg-white">
+
+<div class="w-full max-w-[460px] min-h-screen ocean-bg shadow-xl flex flex-col relative border-x border-slate-200">
+
+    <!-- YUQORI HEADER -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3.5 flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-base font-luxury font-extrabold tracking-widest ocean-text leading-tight">TWEEN</h1>
+                <button onclick="openSupabaseSettingsModal()" id="dbSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-[#49769F] hover:opacity-80 transition cursor-pointer" title="Supabase ulanish sozlamalari">
+                    Ulanmoqda...
+                </button>
+            </div>
+            <p id="headerSubtitle" class="text-[11px] text-[#49769F] font-medium">Tikuvchilik Sexi Boshqaruvi</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button onclick="openSupabaseSettingsModal()" class="p-2 rounded-xl bg-[#f4f8fb] hover:bg-slate-100 border border-slate-200 text-[#0A4174] transition" title="Supabase ulash">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="homeBackBtn" onclick="goHome()" class="hidden px-3 py-1.5 rounded-xl bg-[#0A4174] hover:bg-[#001D39] text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="home" class="w-3.5 h-3.5 text-[#7BBDE8]"></i>
+                <span>Bosh sahifa</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- TOAST XABARNOMA -->
+    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[400px]">
+        <div class="bg-[#001D39] border border-[#7BBDE8]/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#7BBDE8] shrink-0"></i>
+            <span id="toastText">Saqlandi!</span>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- 1. BOSH SAHIFA (3 TA ROL)                                               -->
+    <!-- ======================================================================= -->
+    <main id="screenHome" class="flex-1 p-5 flex flex-col justify-between bg-white">
+        <div class="space-y-6 pt-6">
+            <div class="text-center space-y-1.5">
+                <h2 class="text-3xl font-luxury font-extrabold ocean-text tracking-[0.2em]">TWEEN</h2>
+                <p class="text-xs text-[#49769F]">Kirish bo'limini tanlang</p>
+            </div>
+
+            <div class="space-y-3.5">
+                <!-- 1. ISHCHI -->
+                <button onclick="openWorkerFlow()" class="w-full p-4 rounded-2xl card-ocean hover:border-[#0A4174] transition text-left flex items-center justify-between group active:scale-[0.99] shadow-sm">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl ocean-gradient text-white flex items-center justify-center shadow-md">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-[#001D39] group-hover:text-[#0A4174] transition">Ishchi Kabineti</h3>
+                            <p class="text-xs text-[#49769F] mt-0.5">Ish kiritish, avans va oylik hisob</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-[#6EA2B3] group-hover:text-[#0A4174] transition"></i>
+                </button>
+
+                <!-- 2. ISH BERUVCHI -->
+                <button onclick="openEmployerFlow()" class="w-full p-4 rounded-2xl card-ocean hover:border-[#0A4174] transition text-left flex items-center justify-between group active:scale-[0.99] shadow-sm">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-[#001D39] text-[#7BBDE8] flex items-center justify-center shadow-md">
+                            <i data-lucide="layers" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-[#001D39] group-hover:text-[#0A4174] transition">Ish Beruvchi</h3>
+                            <p class="text-xs text-[#49769F] mt-0.5">Ish qatorlari va xodimlarga ish berish</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-[#6EA2B3] group-hover:text-[#0A4174] transition"></i>
+                </button>
+
+                <!-- 3. ADMINISTRATOR -->
+                <button onclick="openAdminFlow()" class="w-full p-4 rounded-2xl card-ocean hover:border-[#0A4174] transition text-left flex items-center justify-between group active:scale-[0.99] shadow-sm">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-[#001D39] text-[#7BBDE8] flex items-center justify-center shadow-md">
+                            <i data-lucide="crown" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-[#001D39] group-hover:text-[#0A4174] transition">Administrator</h3>
+                            <p class="text-xs text-[#49769F] mt-0.5">Oyliklar, narxlar, avans va statistika</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-[#6EA2B3] group-hover:text-[#0A4174] transition"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center pt-6 pb-2 space-y-1">
+            <p id="tgUserInfoText" class="text-[11px] font-semibold text-[#0A4174]">Supabase bulut bazasiga tayyor</p>
+            <p class="text-[11px] text-[#6EA2B3]">Telegram ID avtomatik bog'lanish tizimi faol</p>
+        </div>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- 2. ISHCHI KABINETI                                                      -->
+    <!-- ======================================================================= -->
+    <main id="screenWorker" class="hidden flex-1 p-4 space-y-4 pb-12 bg-white">
+        <section class="rounded-3xl p-5 bg-gradient-to-br from-[#0A4174] via-[#062d52] to-[#001D39] text-white shadow-lg space-y-4">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h2 id="wNameDisplay" class="text-lg font-extrabold text-white">Xodim Ismi</h2>
+                    <p id="wDirectionDisplay" class="text-xs text-[#7BBDE8] font-semibold mt-0.5">Yo'nalish</p>
+                    <p id="wPhoneDisplay" class="text-[11px] text-[#BDD8E9]/85 mt-0.5">+998...</p>
+                </div>
+                <span id="wPayTypeBadge" class="px-2.5 py-1 rounded-xl bg-white/15 border border-white/25 text-white text-[11px] font-bold">
+                    Ishbay
+                </span>
+            </div>
+
+            <div class="bg-white/10 rounded-2xl p-3.5 border border-white/15">
+                <p class="text-[11px] text-[#BDD8E9]">Qo'lga tegadigan sof pulingiz</p>
+                <p id="wNetBalance" class="text-2xl font-extrabold text-white mt-0.5">0 so'm</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <button onclick="openModal('workerAdvancesModal')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-2xl p-2.5 transition">
+                    <p class="text-[10px] text-rose-200 font-medium">Olgan avans ▾</p>
+                    <p id="wTotalAdvance" class="text-xs font-extrabold text-rose-100 mt-1">0 so'm</p>
+                </button>
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-2.5">
+                    <p class="text-[10px] text-emerald-200 font-medium">Bugungi natija</p>
+                    <p id="wTodayResult" class="text-xs font-extrabold text-emerald-100 mt-1">0 dona</p>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-2.5">
+                    <p class="text-[10px] text-[#7BBDE8] font-medium">Berilgan ish</p>
+                    <p id="wGivenQuota" class="text-xs font-extrabold text-white mt-1">0 dona</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card-ocean rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-[#49769F] font-medium">Joriy oyda bajargan ishingiz:</span>
+                <span id="wMonthSummary" class="font-extrabold text-[#001D39]">0 dona / 0 so'm</span>
+            </div>
+
+            <button onclick="openWorkerAddWorkModal(false)" class="w-full py-3.5 rounded-2xl ocean-gradient text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>+ Ish qo'shish</span>
+            </button>
+
+            <button id="wExtraWorkBtn" onclick="openWorkerAddWorkModal(true)" class="hidden w-full py-3 rounded-2xl bg-white hover:bg-slate-50 border border-[#0A4174]/30 text-[#0A4174] font-bold text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>+ Qo'shimcha ish qo'shish</span>
+            </button>
+        </section>
+
+        <section class="card-ocean rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#001D39]">Qilgan ishlar tarixi</h3>
+                <span class="text-[10px] text-[#49769F]">Oxirgi ishni shu kuni o'chirish mumkin</span>
+            </div>
+            <div id="wLogsList" class="space-y-2"></div>
+        </section>
+
+        <section class="card-ocean rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#001D39] flex items-center gap-1.5">
+                <i data-lucide="archive" class="w-3.5 h-3.5 text-[#0A4174]"></i>
+                <span>Eski oylik hisobi arxivi</span>
+            </h3>
+            <div id="wArchivesList" class="space-y-2"></div>
+        </section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- 3. ISH BERUVCHI PANELI                                                  -->
+    <!-- ======================================================================= -->
+    <main id="screenEmployer" class="hidden flex-1 p-4 space-y-4 pb-12 bg-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-extrabold text-[#001D39]">Ish Qatorlari</h2>
+                <p class="text-[11px] text-[#49769F]">Kategoriyalar bo'yicha ish qo'shish</p>
+            </div>
+            <button onclick="openModal('empNewCategoryModal')" class="w-10 h-10 rounded-xl ocean-gradient text-white font-extrabold flex items-center justify-center shadow-md" title="Ish qatori qo'shish">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="empCategoriesContainer" class="space-y-3"></div>
+
+        <button onclick="closeEmployerPeriod()" class="w-full py-3.5 rounded-2xl bg-[#001D39] hover:bg-[#0A4174] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition">
+            <i data-lucide="lock" class="w-4 h-4 text-[#7BBDE8]"></i>
+            <span>Ishni yopish (Oylik arxivlash)</span>
+        </button>
+
+        <section class="card-ocean rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#001D39]">Ishchilarga ish berish</h3>
+                <button onclick="openModal('empNewWorkerModal')" class="px-2.5 py-1 rounded-lg bg-[#0A4174] text-white text-[11px] font-bold">
+                    + Ishchi qatori
+                </button>
+            </div>
+            <div id="empWorkersList" class="space-y-2"></div>
+        </section>
+
+        <section class="card-ocean rounded-2xl p-4 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#49769F]">Yopilgan oylik arxivlar</h3>
+            <div id="empArchiveList" class="space-y-2"></div>
+        </section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- 4. ADMIN PANELI                                                         -->
+    <!-- ======================================================================= -->
+    <main id="screenAdmin" class="hidden flex-1 p-4 space-y-4 pb-12 bg-white">
+        <div id="adminAlertsBox" class="space-y-2"></div>
+
+        <section class="rounded-3xl p-4 bg-gradient-to-br from-[#0A4174] to-[#001D39] text-white shadow-lg space-y-3.5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] text-[#BDD8E9]">Bugungi sana</p>
+                    <h2 id="adminDateText" class="text-sm font-extrabold text-white">04.12.2026</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="exportToCSV()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Excel (.csv)</span>
+                    </button>
+                    <button onclick="openModal('confirmResetModal')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white text-[11px] font-bold transition" title="Bazani tozalash">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="calculateAdminPayroll()" class="py-3 px-3 rounded-2xl bg-white text-[#001D39] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+                    <i data-lucide="calculator" class="w-4 h-4 text-[#0A4174]"></i>
+                    <span>Umumiy oylikni hisoblash</span>
+                </button>
+                <button onclick="toggleAdminStats()" class="py-3 px-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-[#7BBDE8]"></i>
+                    <span>Statistika</span>
+                </button>
+            </div>
+
+            <div id="adminPayrollBox" class="hidden bg-white/10 rounded-2xl p-3 border border-white/15 flex items-center justify-between">
+                <span class="text-xs text-[#BDD8E9]">Jami beriladigan summa:</span>
+                <span id="adminTotalPayrollText" class="text-base font-extrabold text-white">0 so'm</span>
+            </div>
+
+            <div id="adminStatsBox" class="hidden bg-white/10 rounded-2xl p-3.5 border border-white/15 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[#BDD8E9]">Ish unumdorligi dinamikasi:</span>
+                    <span id="adminTrendBadge" class="font-extrabold text-emerald-300">+14.5% ↑</span>
+                </div>
+                <div id="adminChartBars" class="flex items-end gap-2 h-20 pt-2"></div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-3 gap-2">
+            <button id="tabAdminWorkers" onclick="switchAdminSection('workers')" class="py-2.5 rounded-xl text-xs font-extrabold ocean-gradient text-white shadow transition">
+                Xodimlar
+            </button>
+            <button id="tabAdminDirections" onclick="switchAdminSection('directions')" class="py-2.5 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200 transition">
+                Yo'nalishlar
+            </button>
+            <button id="tabAdminEmployer" onclick="switchAdminSection('employer')" class="py-2.5 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200 transition">
+                Ish beruvchi
+            </button>
+        </div>
+
+        <section id="secAdminWorkers" class="space-y-3">
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-[#6EA2B3] absolute left-3 top-2.5"></i>
+                    <input type="text" id="adminSearchInput" oninput="renderAdminWorkers()" placeholder="Ism bo'yicha qidirish..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f4f8fb] border border-slate-200 text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:border-[#0A4174]">
+                </div>
+                <button onclick="openAdminAddWorkerModal()" class="px-3.5 py-2 rounded-xl ocean-gradient text-white font-extrabold text-xs shrink-0 shadow-sm">
+                    + Xodim
+                </button>
+            </div>
+            <div id="adminWorkersList" class="space-y-3"></div>
+        </section>
+
+        <section id="secAdminDirections" class="hidden space-y-3">
+            <button onclick="openModal('adminAddDirectionModal')" class="w-full py-3 rounded-2xl ocean-gradient text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>+ Ish turlarini qo'shish</span>
+            </button>
+            <div id="adminDirectionsList" class="space-y-2.5"></div>
+        </section>
+
+        <section id="secAdminEmployer" class="hidden space-y-3">
+            <div class="card-ocean rounded-2xl p-3.5 space-y-2">
+                <h3 class="text-xs font-bold text-[#0A4174] uppercase">Ish qatorlari umumiy miqdori</h3>
+                <div id="adminEmpCategoriesSummary" class="space-y-1.5"></div>
+            </div>
+            <div class="card-ocean rounded-2xl p-3.5 space-y-2">
+                <h3 class="text-xs font-bold text-[#001D39] uppercase">Ishchilarga berilgan ishlar</h3>
+                <div id="adminEmpWorkersSummary" class="space-y-1.5"></div>
+            </div>
+        </section>
+    </main>
+
+</div>
+
+<!-- =========================================================================== -->
+<!-- MODALLAR                                                                    -->
+<!-- =========================================================================== -->
+
+<!-- 0. Supabase Ulanish Sozlamalari Modali -->
+<div id="supabaseSettingsModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[380px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Supabase Baza Ulanishi</h3>
+            <button onclick="closeModal('supabaseSettingsModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-[#49769F] leading-relaxed">
+            Loyiha manzili: <b class="text-[#001D39]">jqzkjpimomqjbkrboeic.supabase.co</b><br>
+            Barcha telefon va kompyuterlarda ma'lumotlar sinxron saqlanishi uchun Supabase <b>anon public</b> kalitini kiriting:
+        </p>
+        <div class="space-y-2">
+            <label class="block text-xs text-[#49769F] font-semibold">Supabase Anon Public Key</label>
+            <textarea id="sbAnonKeyInput" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-mono focus:outline-none focus:border-[#0A4174]"></textarea>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="saveSupabaseKeySetting()" class="flex-1 py-3 rounded-xl ocean-gradient text-white font-extrabold text-xs">Saqlash va Ulash</button>
+            <button onclick="testAndPullSupabase()" class="px-3.5 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#0A4174] font-bold text-xs">Yangilash</button>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Tasdiqlash Modali (confirm() o'rniga) -->
+<div id="confirmResetModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[340px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <h3 class="text-base font-extrabold text-[#001D39]">Bazani tozalash</h3>
+        <p class="text-xs text-[#49769F]">Barcha tizim ma'lumotlari boshlang'ich holatga qaytarilsinmi?</p>
+        <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal('confirmResetModal')" class="py-2.5 rounded-xl bg-slate-100 text-[#001D39] font-bold text-xs">Bekor qilish</button>
+            <button onclick="executeSystemReset()" class="py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">Ha, tozalash</button>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Parol + Telegram Bog'lash Modali -->
+<div id="authCodeModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="authCodeTitle" class="text-base font-extrabold text-[#001D39]">Kirish tasdig'i</h3>
+            <button onclick="closeModal('authCodeModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Maxsus kod *</label>
+                <input type="password" id="authCodeInput" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-bold focus:outline-none focus:border-[#0A4174]">
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Telegram telefon raqamingiz *</label>
+                <input type="tel" id="authPhoneInput" placeholder="+998 90 123 45 67" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-semibold focus:outline-none focus:border-[#0A4174]">
+            </div>
+        </div>
+        <p id="authCodeError" class="hidden text-xs font-bold text-rose-600">Kod noto'g'ri yoki raqam kiritilmadi!</p>
+        <button onclick="verifyRoleAuth()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Tasdiqlash va Kirish</button>
+    </div>
+</div>
+
+<!-- 2. Xodim Ro'yxatdan O'tish Modali -->
+<div id="workerRegModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[380px] rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Ishchi ro'yxatdan o'tishi</h3>
+            <button onclick="closeModal('workerRegModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="preAddedWorkersBox" class="hidden space-y-2 bg-[#f4f8fb] p-3 rounded-2xl border border-[#7BBDE8]/50">
+            <p class="text-xs font-bold text-[#0A4174]">Shu xodim siz emasmi? (Tanlang):</p>
+            <div id="preAddedWorkersList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Ism-familiyangiz *</label>
+                <input type="text" id="wRegName" placeholder="Masalan: Alisher Valiyev" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-semibold">
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Telegram telefon raqamingiz *</label>
+                <input type="tel" id="wRegPhone" placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-semibold">
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Ish turi *</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="regTypeIshbay" onclick="selectRegMode('Ishbay')" class="py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white">Ishbay (Yakka)</button>
+                    <button type="button" id="regTypeKonveyer" onclick="selectRegMode('Konveyer')" class="py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200">Konveyer</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Yo'nalishni tanlang *</label>
+                <select id="wRegDirectionSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-semibold"></select>
+            </div>
+        </div>
+
+        <button onclick="completeWorkerReg()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Saqlash va Kirish</button>
+    </div>
+</div>
+
+<!-- 3. Ishchi: Ish Qo'shish Modali -->
+<div id="wAddWorkModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="wAddWorkTitle" class="text-base font-extrabold text-[#001D39]">Ish qo'shish</h3>
+            <button onclick="closeModal('wAddWorkModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Model / Ish nomi *</label>
+                <select id="wWorkSelect" onchange="updateLiveCalc()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-bold"></select>
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Nechta tikdingiz? (dona) *</label>
+                <input type="number" id="wWorkQty" oninput="updateLiveCalc()" min="1" placeholder="Masalan: 40" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-lg font-extrabold">
+            </div>
+            <div class="bg-[#f4f8fb] border border-slate-200 rounded-2xl p-3 flex items-center justify-between">
+                <span class="text-xs text-[#49769F]">Hisoblangan summa:</span>
+                <span id="wLiveTotalSum" class="text-sm font-extrabold text-[#0A4174]">0 so'm</span>
+            </div>
+        </div>
+        <button onclick="submitWorkerWork()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">✓ Ishni saqlash</button>
+    </div>
+</div>
+
+<!-- 4. Ishchi: Avanslar Tarixi Modali -->
+<div id="workerAdvancesModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Olgan avanslar tarixi</h3>
+            <button onclick="closeModal('workerAdvancesModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="wAdvancesModalList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+</div>
+
+<!-- 5. Ish Beruvchi: Yangi Ish Qatori Ochish -->
+<div id="empNewCategoryModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Yangi ish qatori</h3>
+            <button onclick="closeModal('empNewCategoryModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <input type="text" id="empCatNameInput" placeholder="Masalan: Sumka yoki Kamzil" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-bold">
+        <button onclick="addEmployerCategory()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Qator ochish</button>
+    </div>
+</div>
+
+<!-- 6. Ish Beruvchi: Qatorga Ish Qo'shish -->
+<div id="empAddCatItemModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="empCatItemModalTitle" class="text-base font-extrabold text-[#001D39]">Ish qo'shish</h3>
+            <button onclick="closeModal('empAddCatItemModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <input type="number" id="empCatItemQtyInput" min="1" placeholder="Soni (dona)" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-base font-extrabold">
+        <button onclick="saveEmployerCategoryItem()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Qo'shish</button>
+    </div>
+</div>
+
+<!-- 7. Ish Beruvchi: Yangi Ishchi Qatori Ochish -->
+<div id="empNewWorkerModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Yangi ishchi qo'shish</h3>
+            <button onclick="closeModal('empNewWorkerModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <input type="text" id="empNewWorkerNameInput" placeholder="Ishchi ismi" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-bold">
+        <button onclick="addEmployerCustomWorker()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Saqlash</button>
+    </div>
+</div>
+
+<!-- 8. Ish Beruvchi: Xodimga Ish Berish -->
+<div id="empGiveWorkModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="empGiveWorkTitle" class="text-base font-extrabold text-[#001D39]">Ish berish</h3>
+            <button onclick="closeModal('empGiveWorkModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <input type="number" id="empGiveQtyInput" min="1" placeholder="Nechta dona berildi?" class="w-full px-4 py-3 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-base font-extrabold">
+        <button onclick="confirmGiveWorkToWorker()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Tasdiqlash</button>
+    </div>
+</div>
+
+<!-- 9. Admin: Yangi Yo'nalish Qo'shish -->
+<div id="adminAddDirectionModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#001D39]">Ish turini qo'shish</h3>
+            <button onclick="closeModal('adminAddDirectionModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="dirTypeIshbay" onclick="selectDirMode('Ishbay')" class="py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white">Ishbay (Yakka)</button>
+                <button type="button" id="dirTypeKonveyer" onclick="selectDirMode('Konveyer')" class="py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200">Konveyer</button>
+            </div>
+            <input type="text" id="adminDirName" placeholder="Ish nomi (masalan: Sumka - Ayollar)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-bold">
+            <input type="number" id="adminDirPrice" min="100" step="100" placeholder="Narxi (so'm)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-extrabold">
+        </div>
+        <button onclick="saveAdminDirection()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Saqlash</button>
+    </div>
+</div>
+
+<!-- 10. Admin: Xodimga Avans Berish -->
+<div id="adminAdvanceModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[360px] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="adminAdvTitle" class="text-base font-extrabold text-[#001D39]">Avans berish</h3>
+            <button onclick="closeModal('adminAdvanceModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input type="number" id="adminAdvAmount" min="1000" step="1000" placeholder="Summa (so'm)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-sm font-extrabold">
+            <input type="text" id="adminAdvReason" placeholder="Nimaga berildi? (izoh)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-medium">
+        </div>
+        <button onclick="saveAdminAdvance()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Avansni yozish</button>
+    </div>
+</div>
+
+<!-- 11. Admin: Xodim Qo'shish / Sozlash Modali -->
+<div id="adminWorkerEditModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 w-full max-w-[380px] rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between">
+            <h3 id="adminWorkerModalTitle" class="text-base font-extrabold text-[#001D39]">Xodim sozlamalari</h3>
+            <button onclick="closeModal('adminWorkerEditModal')" class="p-1.5 rounded-full bg-slate-100 text-[#49769F]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Xodim ismi *</label>
+                <input type="text" id="admWName" placeholder="Ism-familiya" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-bold">
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Asosiy yo'nalish</label>
+                <select id="admWDir" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-bold"></select>
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Maosh rejimi</label>
+                <select id="admWPayMode" onchange="toggleAdmSalaryInput()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-bold">
+                    <option value="Ishbay">Ishbay (Dona bay)</option>
+                    <option value="Oylik">Oylik (Fiks maosh)</option>
+                </select>
+            </div>
+            <div id="admWSalaryWrap" class="hidden">
+                <label class="block text-xs text-[#49769F] font-semibold mb-1">Oylik maosh summasi (so'm)</label>
+                <input type="number" id="admWSalary" placeholder="3500000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-slate-200 text-[#001D39] text-xs font-extrabold">
+            </div>
+            <div>
+                <label class="block text-xs text-[#49769F] font-semibold mb-1.5">Qo'shimcha ish ruxsati (belgilang):</label>
+                <div id="admWExtraDirsList" class="space-y-1.5 bg-[#f4f8fb] p-3 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
+            </div>
+        </div>
+        <button onclick="saveAdminWorkerData()" class="w-full py-3 rounded-xl ocean-gradient text-white font-extrabold text-sm">Saqlash</button>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. SUPABASE ULASH + XAVFSIZ KODLAR + TELEGRAM ID
+    // =========================================================================
+    const SUPABASE_URL = 'https://jqzkjpimomqjbkrboeic.supabase.co';
+    // Supabase Project Settings -> API -> anon public key qiymatini shu yerga qo'yish mumkin:
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const STORAGE_KEY = 'tween_erp_v10_data';
+    const SESSION_KEY = 'tween_erp_v10_session';
+    const SB_KEY_STORAGE = 'tween_sb_anon_key';
+
+    function getSupabaseKey() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramKey = urlParams.get('sb_key');
+        if (paramKey) {
+            localStorage.setItem(SB_KEY_STORAGE, paramKey.trim());
+            return paramKey.trim();
+        }
+        return (localStorage.getItem(SB_KEY_STORAGE) || DEFAULT_SUPABASE_ANON_KEY || '').trim();
+    }
+
+    function openSupabaseSettingsModal() {
+        document.getElementById('sbAnonKeyInput').value = getSupabaseKey();
+        openModal('supabaseSettingsModal');
+    }
+
+    async function saveSupabaseKeySetting() {
+        const val = document.getElementById('sbAnonKeyInput').value.trim();
+        if (val) {
+            localStorage.setItem(SB_KEY_STORAGE, val);
+        } else {
+            localStorage.removeItem(SB_KEY_STORAGE);
+        }
+        closeModal('supabaseSettingsModal');
+        await testAndPullSupabase();
+    }
+
+    async function testAndPullSupabase() {
+        const remote = await pullFromSupabase();
+        if (remote) {
+            state = { ...getDefaultState(), ...remote };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            setSyncStatus('🟢 Saqlandi', 'ok');
+            showToast("Supabase bazasiga ulandi va yangilandi!");
+        } else if (getSupabaseKey()) {
+            await pushToSupabase(state);
+        } else {
+            setSyncStatus('Lokal rejim', 'warn');
+            showToast("Lokal rejim faol");
+        }
+    }
+
+    // Yopiq tekshiruv kodlari (Admin: 0101, Ish beruvchi: 0001)
+    const checkAdminCode = (c) => btoa(c) === 'MDEwMQ==';
+    const checkEmployerCode = (c) => btoa(c) === 'MDAwMQ==';
+
+    let state = null;
+    let isSyncing = false;
+
+    function getDefaultState() {
+        return {
+            directions: [
+                { id: 1, mode: 'Ishbay', name: 'Sumka — Ayollar yakka tikish', price: 12000 },
+                { id: 2, mode: 'Ishbay', name: 'Sumka — Bolalar yakka tikish', price: 9500 },
+                { id: 3, mode: 'Konveyer', name: 'Kamzil — Konveyer', price: 7000 }
+            ],
+            workers: [
+                {
+                    id: 101,
+                    tgId: null,
+                    name: 'Alisher Valiyev',
+                    phone: '+998 90 111 22 33',
+                    directionId: 1,
+                    payMode: 'Ishbay',
+                    fixedSalary: 0,
+                    extraDirectionIds: [3],
+                    logs: [
+                        { id: 1, dirName: 'Sumka — Ayollar yakka tikish', qty: 15, price: 12000, date: getTodayStr() }
+                    ],
+                    advances: [
+                        { id: 1, amount: 50000, reason: 'Tushlik va yo\'l kira', date: getTodayStr() }
+                    ],
+                    archives: [],
+                    givenQuota: 40
+                }
+            ],
+            employerCategories: [
+                { id: 1, name: 'Sumka', items: [{ id: 11, qty: 250, date: getTodayStr() }] },
+                { id: 2, name: 'Kamzil', items: [{ id: 12, qty: 180, date: getTodayStr() }] }
+            ],
+            employerCustomWorkers: [],
+            employerArchives: [],
+            adminAlerts: [],
+            boundAdminTg: null,
+            boundEmployerTg: null
+        };
+    }
+
+    function setSyncStatus(statusText, type) {
+        const badge = document.getElementById('dbSyncBadge');
+        if (!badge) return;
+        badge.textContent = statusText;
+        if (type === 'ok') {
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer';
+        } else if (type === 'warn') {
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer';
+        } else {
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0A4174] border border-sky-200 cursor-pointer';
+        }
+    }
+
+    async function pullFromSupabase() {
+        const apiKey = getSupabaseKey();
+        if (!apiKey) return null;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/tween_state?id=eq.1&select=data`, {
+                headers: {
+                    'apikey': apiKey,
+                    'Authorization': `Bearer ${apiKey}`
+                }
+            });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+                return rows[0].data;
+            }
+        } catch (e) {
+            console.warn('Supabase pull error:', e);
+        }
+        return null;
+    }
+
+    async function pushToSupabase(payloadData) {
+        const apiKey = getSupabaseKey();
+        if (!apiKey) {
+            setSyncStatus('Lokal saqlandi', 'warn');
+            return;
+        }
+        if (isSyncing) return;
+        isSyncing = true;
+        setSyncStatus('Saqlanmoqda...', 'info');
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/tween_state?on_conflict=id`, {
+                method: 'POST',
+                headers: {
+                    'apikey': apiKey,
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'resolution=merge-duplicates,return=minimal'
+                },
+                body: JSON.stringify([{ id: 1, data: payloadData }])
+            });
+            if (res.ok) {
+                setSyncStatus('🟢 Saqlandi', 'ok');
+            } else {
+                setSyncStatus('Lokal saqlandi', 'warn');
+            }
+        } catch (e) {
+            setSyncStatus('Lokal saqlandi', 'warn');
+        } finally {
+            isSyncing = false;
+        }
+    }
+
+    async function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            state = raw ? JSON.parse(raw) : getDefaultState();
+        } catch (e) {
+            state = getDefaultState();
+        }
+
+        const remoteData = await pullFromSupabase();
+        if (remoteData && typeof remoteData === 'object') {
+            state = { ...getDefaultState(), ...remoteData };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            setSyncStatus('🟢 Saqlandi', 'ok');
+        } else {
+            setSyncStatus(getSupabaseKey() ? '🟢 Saqlandi' : 'Lokal rejim', getSupabaseKey() ? 'ok' : 'warn');
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            pushToSupabase(state);
+        } catch (e) {
+            console.error('Save error:', e);
+        }
+    }
+
+    function getCurrentTgId() {
+        try {
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe?.user?.id) {
+                return 'tg_' + window.Telegram.WebApp.initDataUnsafe.user.id;
+            }
+        } catch (e) {}
+        let localSession = localStorage.getItem(SESSION_KEY);
+        if (!localSession) {
+            localSession = 'browser_user_' + Date.now();
+            localStorage.setItem(SESSION_KEY, localSession);
+        }
+        return localSession;
+    }
+
+    function updateTgUserBanner() {
+        const el = document.getElementById('tgUserInfoText');
+        if (!el) return;
+        try {
+            const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+            if (tgUser) {
+                const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');
+                el.textContent = `Telegram: ${fullName || tgUser.username || 'Foydalanuvchi'} (ID: ${tgUser.id})`;
+                return;
+            }
+        } catch (e) {}
+        el.textContent = 'Supabase + Telegram WebApp ulanishi tayyor';
+    }
+
+    function getTodayStr() {
+        const d = new Date();
+        return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    }
+
+    function formatMoney(n) {
+        return Number(n || 0).toLocaleString('ru-RU') + " so'm";
+    }
+
+    function refreshIcons() {
+        try {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        } catch (e) {}
+    }
+
+    function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = msg;
+        box.classList.remove('hidden');
+        refreshIcons();
+        setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        refreshIcons();
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchScreen(screenId, subtitle, showHomeBtn) {
+        ['screenHome', 'screenWorker', 'screenEmployer', 'screenAdmin'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(screenId).classList.remove('hidden');
+        document.getElementById('headerSubtitle').textContent = subtitle;
+        document.getElementById('homeBackBtn').classList.toggle('hidden', !showHomeBtn);
+        refreshIcons();
+    }
+
+    function goHome() {
+        switchScreen('screenHome', 'Tikuvchilik Sexi Boshqaruvi', false);
+    }
+
+    // =========================================================================
+    // 2. ISHCHI KIRISH VA KABINETI
+    // =========================================================================
+    let activeWorkerId = null;
+    let regSelectedMode = 'Ishbay';
+    let isAddingExtraWork = false;
+
+    function openWorkerFlow() {
+        const tgId = getCurrentTgId();
+        const boundWorker = state.workers.find(w => w.tgId === tgId);
+        if (boundWorker) {
+            activeWorkerId = boundWorker.id;
+            renderWorkerPanel();
+            switchScreen('screenWorker', 'Ishchi Kabineti', true);
+            return;
+        }
+
+        const unbound = state.workers.filter(w => !w.tgId);
+        const box = document.getElementById('preAddedWorkersBox');
+        if (unbound.length > 0) {
+            box.classList.remove('hidden');
+            document.getElementById('preAddedWorkersList').innerHTML = unbound.map(w => `
+                <button type="button" onclick="claimPreAddedWorker(${w.id})" class="w-full p-2.5 rounded-xl bg-white hover:bg-slate-50 text-left flex items-center justify-between text-xs text-[#001D39] border border-slate-200 shadow-sm">
+                    <span><b>${w.name}</b></span>
+                    <span class="text-[#0A4174] font-bold">Tanlash →</span>
+                </button>
+            `).join('');
+        } else {
+            box.classList.add('hidden');
+        }
+
+        selectRegMode('Ishbay');
+        openModal('workerRegModal');
+    }
+
+    function claimPreAddedWorker(workerId) {
+        const w = state.workers.find(item => item.id === workerId);
+        if (!w) return;
+        w.tgId = getCurrentTgId();
+        saveState();
+        activeWorkerId = w.id;
+        closeModal('workerRegModal');
+        renderWorkerPanel();
+        switchScreen('screenWorker', 'Ishchi Kabineti', true);
+        showToast("Profilingiz Telegramga bog'landi!");
+    }
+
+    function selectRegMode(mode) {
+        regSelectedMode = mode;
+        const b1 = document.getElementById('regTypeIshbay');
+        const b2 = document.getElementById('regTypeKonveyer');
+        if (mode === 'Ishbay') {
+            b1.className = "py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white";
+            b2.className = "py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200";
+        } else {
+            b2.className = "py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white";
+            b1.className = "py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200";
+        }
+        const filtered = state.directions.filter(d => d.mode === mode);
+        document.getElementById('wRegDirectionSelect').innerHTML = filtered.length
+            ? filtered.map(d => `<option value="${d.id}">${d.name} (${formatMoney(d.price)})</option>`).join('')
+            : `<option value="">Yo'nalish topilmadi</option>`;
+    }
+
+    function completeWorkerReg() {
+        const name = document.getElementById('wRegName').value.trim();
+        const phone = document.getElementById('wRegPhone').value.trim();
+        const dirId = Number(document.getElementById('wRegDirectionSelect').value);
+
+        if (!name || !phone || !dirId) {
+            showToast("Ism, telefon va yo'nalishni to'liq kiriting!");
+            return;
+        }
+
+        const newWorker = {
+            id: Date.now(),
+            tgId: getCurrentTgId(),
+            name,
+            phone,
+            directionId: dirId,
+            payMode: 'Ishbay',
+            fixedSalary: 0,
+            extraDirectionIds: [],
+            logs: [],
+            advances: [],
+            archives: [],
+            givenQuota: 0
+        };
+        state.workers.push(newWorker);
+        saveState();
+        activeWorkerId = newWorker.id;
+        closeModal('workerRegModal');
+        renderWorkerPanel();
+        switchScreen('screenWorker', 'Ishchi Kabineti', true);
+        showToast("Muvaffaqiyatli ro'yxatdan o'tdingiz!");
+    }
+
+    function getWorkerCalc(w) {
+        const totalQty = w.logs.reduce((s, l) => s + Number(l.qty), 0);
+        const pieceEarned = w.logs.reduce((s, l) => s + (Number(l.qty) * Number(l.price)), 0);
+        const gross = w.payMode === 'Oylik' ? Number(w.fixedSalary || 0) : pieceEarned;
+        const advanceSum = w.advances.reduce((s, a) => s + Number(a.amount), 0);
+        const net = Math.max(0, gross - advanceSum);
+        return { totalQty, pieceEarned, gross, advanceSum, net };
+    }
+
+    function renderWorkerPanel() {
+        const w = state.workers.find(item => item.id === activeWorkerId);
+        if (!w) return;
+        const dir = state.directions.find(d => d.id === w.directionId);
+        const c = getWorkerCalc(w);
+        const today = getTodayStr();
+
+        const todayLogs = w.logs.filter(l => l.date === today);
+        const todayQty = todayLogs.reduce((s, l) => s + Number(l.qty), 0);
+        const todaySum = todayLogs.reduce((s, l) => s + (Number(l.qty) * Number(l.price)), 0);
+
+        document.getElementById('wNameDisplay').textContent = w.name;
+        document.getElementById('wDirectionDisplay').textContent = dir ? `${dir.mode} • ${dir.name}` : "Yo'nalish biriktirilmagan";
+        document.getElementById('wPhoneDisplay').textContent = w.phone || '';
+        document.getElementById('wPayTypeBadge').textContent = w.payMode === 'Oylik' ? `Oylik: ${formatMoney(w.fixedSalary)}` : 'Ishbay';
+
+        document.getElementById('wNetBalance').textContent = formatMoney(c.net);
+        document.getElementById('wTotalAdvance').textContent = formatMoney(c.advanceSum);
+        document.getElementById('wTodayResult').textContent = `${todayQty} ta / ${Number(todaySum).toLocaleString('ru-RU')}`;
+        document.getElementById('wGivenQuota').textContent = `${w.givenQuota || 0} dona`;
+        document.getElementById('wMonthSummary').textContent = `${c.totalQty} dona / ${formatMoney(c.gross)}`;
+
+        const extraBtn = document.getElementById('wExtraWorkBtn');
+        if (w.extraDirectionIds && w.extraDirectionIds.length > 0) {
+            extraBtn.classList.remove('hidden');
+        } else {
+            extraBtn.classList.add('hidden');
+        }
+
+        const logsEl = document.getElementById('wLogsList');
+        if (w.logs.length === 0) {
+            logsEl.innerHTML = `<p class="text-xs text-[#49769F] text-center py-3">Hozircha ish kiritilmagan</p>`;
+        } else {
+            logsEl.innerHTML = w.logs.map((l, idx) => {
+                const canDelete = (idx === 0 && l.date === today);
+                return `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                        <div>
+                            <p class="text-xs font-bold text-[#001D39]">${l.dirName}</p>
+                            <p class="text-[11px] text-[#49769F] mt-0.5">${l.date} • ${l.qty} dona × ${Number(l.price).toLocaleString('ru-RU')}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-extrabold text-[#0A4174]">${formatMoney(l.qty * l.price)}</span>
+                            ${canDelete ? `<button onclick="deleteLastWorkerLog()" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="O'chirish"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const advModalList = document.getElementById('wAdvancesModalList');
+        advModalList.innerHTML = w.advances.length === 0
+            ? `<p class="text-xs text-[#49769F] text-center py-4">Avans olinmagan</p>`
+            : w.advances.map(a => `
+                <div class="bg-[#f4f8fb] border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <div>
+                        <p class="font-bold text-[#001D39]">${a.reason || 'Avans'}</p>
+                        <p class="text-[11px] text-[#49769F]">${a.date}</p>
+                    </div>
+                    <span class="font-extrabold text-rose-600">-${formatMoney(a.amount)}</span>
+                </div>
+            `).join('');
+
+        const archEl = document.getElementById('wArchivesList');
+        archEl.innerHTML = w.archives.length === 0
+            ? `<p class="text-xs text-[#49769F] text-center py-2">Yopilgan oylik arxivlar yo'q</p>`
+            : w.archives.map(ar => `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex justify-between font-bold text-[#0A4174]">
+                        <span>Sana: ${ar.date}</span>
+                        <span>Qo'lga: ${formatMoney(ar.net)}</span>
+                    </div>
+                    <p class="text-[11px] text-[#49769F]">Ish: ${ar.totalQty} dona | Avans: ${formatMoney(ar.advance)}</p>
+                </div>
+            `).join('');
+
+        refreshIcons();
+    }
+
+    function openWorkerAddWorkModal(isExtra) {
+        isAddingExtraWork = isExtra;
+        const w = state.workers.find(item => item.id === activeWorkerId);
+        document.getElementById('wAddWorkTitle').textContent = isExtra ? "Qo'shimcha ish qo'shish" : "Bajarilgan ishni qo'shish";
+
+        let availableDirs = [];
+        if (isExtra) {
+            availableDirs = state.directions.filter(d => (w.extraDirectionIds || []).includes(d.id));
+        } else {
+            const mainDir = state.directions.find(d => d.id === w.directionId);
+            if (mainDir) availableDirs = [mainDir];
+        }
+
+        document.getElementById('wWorkSelect').innerHTML = availableDirs.map(d =>
+            `<option value="${d.id}" data-price="${d.price}">${d.name} (${formatMoney(d.price)})</option>`
+        ).join('');
+
+        document.getElementById('wWorkQty').value = '';
+        document.getElementById('wLiveTotalSum').textContent = "0 so'm";
+        openModal('wAddWorkModal');
+    }
+
+    function updateLiveCalc() {
+        const sel = document.getElementById('wWorkSelect');
+        const opt = sel.options[sel.selectedIndex];
+        const price = opt ? Number(opt.getAttribute('data-price') || 0) : 0;
+        const qty = Number(document.getElementById('wWorkQty').value || 0);
+        document.getElementById('wLiveTotalSum').textContent = formatMoney(price * qty);
+    }
+
+    function submitWorkerWork() {
+        const sel = document.getElementById('wWorkSelect');
+        const dirId = Number(sel.value);
+        const qty = Number(document.getElementById('wWorkQty').value);
+        const dir = state.directions.find(d => d.id === dirId);
+
+        if (!dir || !qty || qty <= 0) {
+            showToast("Iltimos, sonini to'g'ri kiriting!");
+            return;
+        }
+
+        const w = state.workers.find(item => item.id === activeWorkerId);
+        w.logs.unshift({
+            id: Date.now(),
+            dirName: dir.name,
+            qty,
+            price: dir.price,
+            date: getTodayStr()
+        });
+        saveState();
+        closeModal('wAddWorkModal');
+        renderWorkerPanel();
+        showToast("Ish muvaffaqiyatli qo'shildi!");
+    }
+
+    function deleteLastWorkerLog() {
+        const w = state.workers.find(item => item.id === activeWorkerId);
+        if (w && w.logs.length > 0 && w.logs[0].date === getTodayStr()) {
+            w.logs.shift();
+            saveState();
+            renderWorkerPanel();
+            showToast("Oxirgi kiritilgan ish o'chirildi");
+        }
+    }
+
+    // =========================================================================
+    // 3. ISH BERUVCHI VA ADMIN PAROL + TELEGRAM BOG'LANISHI
+    // =========================================================================
+    let pendingAuthRole = null;
+
+    function openEmployerFlow() {
+        const tgId = getCurrentTgId();
+        if (state.boundEmployerTg === tgId) {
+            renderEmployerPanel();
+            switchScreen('screenEmployer', 'Ish Beruvchi Paneli', true);
+            return;
+        }
+        pendingAuthRole = 'employer';
+        document.getElementById('authCodeTitle').textContent = 'Ish Beruvchi kirishi';
+        document.getElementById('authCodeInput').value = '';
+        document.getElementById('authPhoneInput').value = '';
+        document.getElementById('authCodeError').classList.add('hidden');
+        openModal('authCodeModal');
+    }
+
+    function openAdminFlow() {
+        const tgId = getCurrentTgId();
+        if (state.boundAdminTg === tgId) {
+            renderAdminPanel();
+            switchScreen('screenAdmin', 'Administrator Paneli', true);
+            return;
+        }
+        pendingAuthRole = 'admin';
+        document.getElementById('authCodeTitle').textContent = 'Administrator kirishi';
+        document.getElementById('authCodeInput').value = '';
+        document.getElementById('authPhoneInput').value = '';
+        document.getElementById('authCodeError').classList.add('hidden');
+        openModal('authCodeModal');
+    }
+
+    function verifyRoleAuth() {
+        const code = document.getElementById('authCodeInput').value.trim();
+        const phone = document.getElementById('authPhoneInput').value.trim();
+        const tgId = getCurrentTgId();
+
+        if (!phone) {
+            document.getElementById('authCodeError').classList.remove('hidden');
+            return;
+        }
+
+        if (pendingAuthRole === 'employer' && checkEmployerCode(code)) {
+            state.boundEmployerTg = tgId;
+            saveState();
+            closeModal('authCodeModal');
+            renderEmployerPanel();
+            switchScreen('screenEmployer', 'Ish Beruvchi Paneli', true);
+            showToast("Telegram hisobingiz bog'landi!");
+        } else if (pendingAuthRole === 'admin' && checkAdminCode(code)) {
+            state.boundAdminTg = tgId;
+            saveState();
+            closeModal('authCodeModal');
+            renderAdminPanel();
+            switchScreen('screenAdmin', 'Administrator Paneli', true);
+            showToast("Admin paneli ochildi!");
+        } else {
+            document.getElementById('authCodeError').classList.remove('hidden');
+        }
+    }
+
+    // =========================================================================
+    // 4. ISH BERUVCHI PANELI FUNKSIYALARI
+    // =========================================================================
+    let selectedCatId = null;
+    let selectedTargetWorker = null;
+
+    function renderEmployerPanel() {
+        const catContainer = document.getElementById('empCategoriesContainer');
+        catContainer.innerHTML = state.employerCategories.map(cat => {
+            const totalQty = cat.items.reduce((s, i) => s + Number(i.qty), 0);
+            const lastItem = cat.items[0];
+            return `
+                <div class="card-ocean rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-[#001D39]">${cat.name}</h4>
+                            <p class="text-xs text-[#0A4174] font-bold">Jami: ${totalQty} dona</p>
+                        </div>
+                        <button onclick="openEmpAddCatItem(${cat.id})" class="w-9 h-9 rounded-xl bg-[#0A4174] text-white flex items-center justify-center font-bold shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    ${lastItem ? `
+                        <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-slate-200">
+                            <span class="text-[#49769F]">Oxirgi: +${lastItem.qty} dona (${lastItem.date})</span>
+                            <button onclick="deleteLastCatItem(${cat.id})" class="text-rose-600 hover:text-rose-700 font-bold text-[11px]">O'chirish</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        const allWorkers = [
+            ...state.workers.map(w => ({ id: w.id, name: w.name, quota: w.givenQuota || 0, isCustom: false })),
+            ...state.employerCustomWorkers.map(cw => ({ id: cw.id, name: cw.name, quota: cw.givenQuota || 0, isCustom: true }))
+        ];
+
+        document.getElementById('empWorkersList').innerHTML = allWorkers.map(w => `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs font-bold text-[#001D39]">${w.name}</p>
+                    <p class="text-[11px] text-[#0A4174] font-semibold mt-0.5">Berildi: ${w.quota} dona</p>
+                </div>
+                <button onclick="openGiveWorkModal(${w.id}, ${w.isCustom})" class="px-3 py-1.5 rounded-xl ocean-gradient text-white font-extrabold text-xs">
+                    + Berish
+                </button>
+            </div>
+        `).join('');
+
+        document.getElementById('empArchiveList').innerHTML = state.employerArchives.length === 0
+            ? `<p class="text-xs text-[#49769F]">Arxiv bo'sh</p>`
+            : state.employerArchives.map(a => `
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-xs flex justify-between">
+                    <span class="text-[#001D39] font-medium">${a.date}</span>
+                    <span class="text-[#0A4174] font-bold">${a.summary}</span>
+                </div>
+            `).join('');
+
+        refreshIcons();
+    }
+
+    function addEmployerCategory() {
+        const name = document.getElementById('empCatNameInput').value.trim();
+        if (!name) return;
+        state.employerCategories.push({ id: Date.now(), name, items: [] });
+        saveState();
+        document.getElementById('empCatNameInput').value = '';
+        closeModal('empNewCategoryModal');
+        renderEmployerPanel();
+        showToast("Ish qatori qo'shildi!");
+    }
+
+    function openEmpAddCatItem(catId) {
+        selectedCatId = catId;
+        const cat = state.employerCategories.find(c => c.id === catId);
+        document.getElementById('empCatItemModalTitle').textContent = `${cat.name} — ish qo'shish`;
+        document.getElementById('empCatItemQtyInput').value = '';
+        openModal('empAddCatItemModal');
+    }
+
+    function saveEmployerCategoryItem() {
+        const qty = Number(document.getElementById('empCatItemQtyInput').value);
+        if (!qty || qty <= 0) return;
+        const cat = state.employerCategories.find(c => c.id === selectedCatId);
+        cat.items.unshift({ id: Date.now(), qty, date: getTodayStr() });
+        saveState();
+        closeModal('empAddCatItemModal');
+        renderEmployerPanel();
+        showToast("Qo'shildi!");
+    }
+
+    function deleteLastCatItem(catId) {
+        const cat = state.employerCategories.find(c => c.id === catId);
+        if (cat && cat.items.length > 0) {
+            cat.items.shift();
+            saveState();
+            renderEmployerPanel();
+            showToast("Oxirgi kiritish o'chirildi");
+        }
+    }
+
+    function addEmployerCustomWorker() {
+        const name = document.getElementById('empNewWorkerNameInput').value.trim();
+        if (!name) return;
+        state.employerCustomWorkers.push({ id: Date.now(), name, givenQuota: 0 });
+        saveState();
+        document.getElementById('empNewWorkerNameInput').value = '';
+        closeModal('empNewWorkerModal');
+        renderEmployerPanel();
+        showToast("Ishchi qatori ochildi!");
+    }
+
+    function openGiveWorkModal(id, isCustom) {
+        selectedTargetWorker = { id, isCustom };
+        document.getElementById('empGiveQtyInput').value = '';
+        openModal('empGiveWorkModal');
+    }
+
+    function confirmGiveWorkToWorker() {
+        const qty = Number(document.getElementById('empGiveQtyInput').value);
+        if (!qty || qty <= 0) return;
+
+        if (selectedTargetWorker.isCustom) {
+            const cw = state.employerCustomWorkers.find(w => w.id === selectedTargetWorker.id);
+            if (cw) cw.givenQuota = (cw.givenQuota || 0) + qty;
+        } else {
+            const w = state.workers.find(w => w.id === selectedTargetWorker.id);
+            if (w) w.givenQuota = (w.givenQuota || 0) + qty;
+        }
+        saveState();
+        closeModal('empGiveWorkModal');
+        renderEmployerPanel();
+        showToast("Ishchiga vazifa biriktirildi!");
+    }
+
+    function closeEmployerPeriod() {
+        const summary = state.employerCategories.map(c => {
+            const sum = c.items.reduce((s, i) => s + Number(i.qty), 0);
+            c.items = [];
+            return `${c.name}: ${sum}`;
+        }).join(', ');
+
+        state.employerArchives.unshift({ date: getTodayStr(), summary: summary || '0 dona' });
+        state.adminAlerts.unshift({ id: Date.now(), text: `Ish beruvchi oylik hisobni yopdi (${getTodayStr()})` });
+        saveState();
+        renderEmployerPanel();
+        showToast("Ish yopildi va arxivlandi!");
+    }
+
+    // =========================================================================
+    // 5. ADMIN PANELI FUNKSIYALARI
+    // =========================================================================
+    let adminDirMode = 'Ishbay';
+    let editingAdminWorkerId = null;
+    let advTargetWorkerId = null;
+
+    function renderAdminPanel() {
+        document.getElementById('adminDateText').textContent = getTodayStr();
+        document.getElementById('adminAlertsBox').innerHTML = state.adminAlerts.map(a => `
+            <div class="bg-sky-50 border border-[#7BBDE8] rounded-2xl p-3 flex items-center justify-between text-xs text-[#001D39] font-semibold">
+                <span>🔔 ${a.text}</span>
+                <button onclick="dismissAlert(${a.id})" class="font-bold text-[#0A4174]">✕</button>
+            </div>
+        `).join('');
+
+        renderAdminWorkers();
+        renderAdminDirections();
+        renderAdminEmployerView();
+        refreshIcons();
+    }
+
+    function dismissAlert(id) {
+        state.adminAlerts = state.adminAlerts.filter(a => a.id !== id);
+        saveState();
+        renderAdminPanel();
+    }
+
+    function calculateAdminPayroll() {
+        const total = state.workers.reduce((s, w) => s + getWorkerCalc(w).net, 0);
+        document.getElementById('adminTotalPayrollText').textContent = formatMoney(total);
+        document.getElementById('adminPayrollBox').classList.remove('hidden');
+    }
+
+    function toggleAdminStats() {
+        const box = document.getElementById('adminStatsBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+            const bars = [45, 62, 58, 75, 84, 92];
+            document.getElementById('adminChartBars').innerHTML = bars.map((val, idx) => `
+                <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full rounded-t-lg ${idx === bars.length - 1 ? 'ocean-gradient' : 'bg-[#49769F]/60'}" style="height: ${val}%"></div>
+                    <span class="text-[9px] text-[#6EA2B3]">${val}%</span>
+                </div>
+            `).join('');
+        }
+    }
+
+    function switchAdminSection(sec) {
+        ['workers', 'directions', 'employer'].forEach(s => {
+            document.getElementById('secAdmin' + s.charAt(0).toUpperCase() + s.slice(1)).classList.toggle('hidden', s !== sec);
+            const btn = document.getElementById('tabAdmin' + s.charAt(0).toUpperCase() + s.slice(1));
+            btn.className = s === sec
+                ? "py-2.5 rounded-xl text-xs font-extrabold ocean-gradient text-white shadow transition"
+                : "py-2.5 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200 transition";
+        });
+    }
+
+    function renderAdminWorkers() {
+        const q = (document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+        const filtered = state.workers.filter(w => w.name.toLowerCase().includes(q));
+
+        document.getElementById('adminWorkersList').innerHTML = filtered.map(w => {
+            const c = getWorkerCalc(w);
+            return `
+                <div class="card-ocean rounded-2xl p-4 space-y-3 shadow-sm">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-[#001D39]">${w.name}</h4>
+                            <p class="text-[11px] text-[#49769F]">${w.payMode} • Avans: <span class="text-rose-600 font-bold">${formatMoney(c.advanceSum)}</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-[#49769F]">Qo'lga tegadigan:</p>
+                            <p class="text-sm font-extrabold text-[#0A4174]">${formatMoney(c.net)}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-slate-200">
+                        <span class="text-[#0A4174] font-semibold">Berildi: ${w.givenQuota || 0} ta</span>
+                        <span class="text-emerald-600 font-semibold">Bajargan: ${c.totalQty} ta</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button onclick="openAdminAdvModal(${w.id})" class="py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 font-bold text-[11px] border border-slate-200">
+                            + Avans
+                        </button>
+                        <button onclick="openAdminEditWorker(${w.id})" class="py-2 rounded-xl bg-white hover:bg-sky-50 text-[#0A4174] font-bold text-[11px] border border-slate-200">
+                            Sozlash
+                        </button>
+                        <button onclick="closeAdminWorkerMonth(${w.id})" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200">
+                            Yopish
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        refreshIcons();
+    }
+
+    function openAdminAddWorkerModal() {
+        editingAdminWorkerId = null;
+        document.getElementById('adminWorkerModalTitle').textContent = "Yangi xodim qo'shish";
+        document.getElementById('admWName').value = '';
+        document.getElementById('admWPayMode').value = 'Ishbay';
+        document.getElementById('admWSalary').value = '';
+        toggleAdmSalaryInput();
+        populateAdmModalDirs([]);
+        openModal('adminWorkerEditModal');
+    }
+
+    function openAdminEditWorker(id) {
+        editingAdminWorkerId = id;
+        const w = state.workers.find(item => item.id === id);
+        document.getElementById('adminWorkerModalTitle').textContent = `${w.name} — Sozlamalar`;
+        document.getElementById('admWName').value = w.name;
+        document.getElementById('admWPayMode').value = w.payMode;
+        document.getElementById('admWSalary').value = w.fixedSalary || '';
+        toggleAdmSalaryInput();
+        populateAdmModalDirs(w.extraDirectionIds || [], w.directionId);
+        openModal('adminWorkerEditModal');
+    }
+
+    function populateAdmModalDirs(selectedExtraIds, selectedMainId) {
+        document.getElementById('admWDir').innerHTML = state.directions.map(d =>
+            `<option value="${d.id}" ${d.id === selectedMainId ? 'selected' : ''}>${d.name} (${d.mode})</option>`
+        ).join('');
+
+        document.getElementById('admWExtraDirsList').innerHTML = state.directions.map(d => `
+            <label class="flex items-center gap-2 text-xs text-[#001D39] cursor-pointer">
+                <input type="checkbox" value="${d.id}" class="adm-extra-cb accent-[#0A4174]" ${selectedExtraIds.includes(d.id) ? 'checked' : ''}>
+                <span>${d.name} (${formatMoney(d.price)})</span>
+            </label>
+        `).join('');
+    }
+
+    function toggleAdmSalaryInput() {
+        const mode = document.getElementById('admWPayMode').value;
+        document.getElementById('admWSalaryWrap').classList.toggle('hidden', mode !== 'Oylik');
+    }
+
+    function saveAdminWorkerData() {
+        const name = document.getElementById('admWName').value.trim();
+        const dirId = Number(document.getElementById('admWDir').value);
+        const payMode = document.getElementById('admWPayMode').value;
+        const fixedSalary = Number(document.getElementById('admWSalary').value || 0);
+        const extraIds = Array.from(document.querySelectorAll('.adm-extra-cb:checked')).map(cb => Number(cb.value));
+
+        if (!name) return;
+
+        if (editingAdminWorkerId) {
+            const w = state.workers.find(item => item.id === editingAdminWorkerId);
+            w.name = name;
+            w.directionId = dirId;
+            w.payMode = payMode;
+            w.fixedSalary = fixedSalary;
+            w.extraDirectionIds = extraIds;
+        } else {
+            state.workers.push({
+                id: Date.now(),
+                tgId: null,
+                name,
+                phone: '',
+                directionId: dirId,
+                payMode,
+                fixedSalary,
+                extraDirectionIds: extraIds,
+                logs: [],
+                advances: [],
+                archives: [],
+                givenQuota: 0
+            });
+        }
+        saveState();
+        closeModal('adminWorkerEditModal');
+        renderAdminWorkers();
+        showToast("Xodim ma'lumotlari saqlandi!");
+    }
+
+    function openAdminAdvModal(id) {
+        advTargetWorkerId = id;
+        const w = state.workers.find(item => item.id === id);
+        document.getElementById('adminAdvTitle').textContent = `${w.name} — Avans berish`;
+        document.getElementById('adminAdvAmount').value = '';
+        document.getElementById('adminAdvReason').value = '';
+        openModal('adminAdvanceModal');
+    }
+
+    function saveAdminAdvance() {
+        const amount = Number(document.getElementById('adminAdvAmount').value);
+        const reason = document.getElementById('adminAdvReason').value.trim();
+        if (!amount || amount <= 0) return;
+
+        const w = state.workers.find(item => item.id === advTargetWorkerId);
+        w.advances.unshift({
+            id: Date.now(),
+            amount,
+            reason: reason || 'Avans',
+            date: getTodayStr()
+        });
+        saveState();
+        closeModal('adminAdvanceModal');
+        renderAdminWorkers();
+        showToast("Avans yozildi!");
+    }
+
+    function closeAdminWorkerMonth(id) {
+        const w = state.workers.find(item => item.id === id);
+        const c = getWorkerCalc(w);
+        w.archives.unshift({
+            date: getTodayStr(),
+            totalQty: c.totalQty,
+            advance: c.advanceSum,
+            net: c.net
+        });
+        w.logs = [];
+        w.advances = [];
+        w.givenQuota = 0;
+        saveState();
+        renderAdminWorkers();
+        showToast(`${w.name} hisobi yopildi va 0 ga tushirildi!`);
+    }
+
+    function selectDirMode(mode) {
+        adminDirMode = mode;
+        const b1 = document.getElementById('dirTypeIshbay');
+        const b2 = document.getElementById('dirTypeKonveyer');
+        if (mode === 'Ishbay') {
+            b1.className = "py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white";
+            b2.className = "py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200";
+        } else {
+            b2.className = "py-2 rounded-xl text-xs font-extrabold ocean-gradient text-white";
+            b1.className = "py-2 rounded-xl text-xs font-bold bg-[#f4f8fb] text-[#001D39] border border-slate-200";
+        }
+    }
+
+    function saveAdminDirection() {
+        const name = document.getElementById('adminDirName').value.trim();
+        const price = Number(document.getElementById('adminDirPrice').value);
+        if (!name || !price) return;
+
+        state.directions.push({ id: Date.now(), mode: adminDirMode, name, price });
+        saveState();
+        document.getElementById('adminDirName').value = '';
+        document.getElementById('adminDirPrice').value = '';
+        closeModal('adminAddDirectionModal');
+        renderAdminDirections();
+        showToast("Yo'nalish qo'shildi!");
+    }
+
+    function renderAdminDirections() {
+        document.getElementById('adminDirectionsList').innerHTML = state.directions.map(d => `
+            <div class="card-ocean rounded-2xl p-3.5 flex items-center justify-between shadow-sm">
+                <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0A4174]/10 text-[#0A4174]">${d.mode}</span>
+                    <p class="text-xs font-bold text-[#001D39] mt-1">${d.name}</p>
+                    <p class="text-xs font-extrabold text-[#4E8EA2]">${formatMoney(d.price)}</p>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="deleteAdminDirection(${d.id})" class="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        refreshIcons();
+    }
+
+    function deleteAdminDirection(dirId) {
+        state.directions = state.directions.filter(d => d.id !== dirId);
+        state.workers.forEach(w => {
+            if (w.directionId === dirId) w.directionId = null;
+            w.extraDirectionIds = (w.extraDirectionIds || []).filter(id => id !== dirId);
+        });
+        saveState();
+        renderAdminDirections();
+        showToast("Yo'nalish o'chirildi");
+    }
+
+    function renderAdminEmployerView() {
+        document.getElementById('adminEmpCategoriesSummary').innerHTML = state.employerCategories.map(c => {
+            const sum = c.items.reduce((s, i) => s + Number(i.qty), 0);
+            return `<div class="flex justify-between text-xs"><span class="text-[#001D39]">${c.name}</span><b class="text-[#0A4174]">${sum} ta</b></div>`;
+        }).join('');
+
+        const all = [
+            ...state.workers.map(w => ({ name: w.name, quota: w.givenQuota || 0 })),
+            ...state.employerCustomWorkers.map(cw => ({ name: cw.name, quota: cw.givenQuota || 0 }))
+        ];
+        document.getElementById('adminEmpWorkersSummary').innerHTML = all.map(w =>
+            `<div class="flex justify-between text-xs"><span class="text-[#001D39]">${w.name}</span><b class="text-[#0A4174]">${w.quota} ta berilgan</b></div>`
+        ).join('');
+    }
+
+    function executeSystemReset() {
+        state = getDefaultState();
+        saveState();
+        closeModal('confirmResetModal');
+        renderAdminPanel();
+        showToast("Tizim ma'lumotlari yangilandi!");
+    }
+
+    function exportToCSV() {
+        let csv = "Xodim,Rejim,Bajargan (dona),Avans,Qolga tegadigan\n";
+        state.workers.forEach(w => {
+            const c = getWorkerCalc(w);
+            csv += `"${w.name}","${w.payMode}",${c.totalQty},${c.advanceSum},${c.net}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `TWEEN_Hisobot_${getTodayStr()}.csv`;
+        link.click();
+        showToast("Excel (.csv) hisobot yuklandi!");
+    }
+
+    // =========================================================================
+    // 6. ILOVANI ISHGA TUSHIRISH
+    // =========================================================================
+    window.onload = async function() {
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+            }
+        } catch (e) {}
+        updateTgUserBanner();
+        await loadState();
+        switchScreen('screenHome', 'Tikuvchilik Sexi Boshqaruvi', false);
+    };
+</script>
+</body>
+</html>
